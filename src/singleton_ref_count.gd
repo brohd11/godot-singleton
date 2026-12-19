@@ -24,9 +24,11 @@ static func _unregister_node(script:Script, node:Node) -> void:
 	if not is_instance_valid(ins):
 		printerr("Singleton: '%s' has not been instanced yet." % script.get_singleton_name())
 		return
+	if not node in ins.instance_refs:
+		return
 	
 	ins.instance_refs.erase(node)
-	if ins.instance_refs.is_empty():
+	if ins.instance_refs.is_empty() and not ins.is_queued_for_deletion():
 		ins._all_unregistered_callback()
 		ins.queue_free()
 
